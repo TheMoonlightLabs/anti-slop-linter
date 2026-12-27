@@ -1,0 +1,10 @@
+{
+  "name": "anti-slop-linter",
+  "version": "1.0.0",
+  "description": "Zero-dependency ES-module Anti-Slop Linter API and rule corpus",
+  "type": "module",
+  "main": "linter.js",
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
+}
