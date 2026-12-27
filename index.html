@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Anti-Slop Linter — Grammarly for AI Clichés</title>
+  <style>
+    :root { --bg: #0b0e14; --panel: #131823; --border: #232b3b; --text: #e6edf3; --muted: #8b949e; --red: #ff5c5c; --amber: #f0b429; --green: #3fb950; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+    h1 { margin: 0 0 6px; font-size: 2rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    textarea { width: 100%; min-height: 220px; background: #0d111a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: inherit; resize: vertical; }
+    .preview { min-height: 220px; white-space: pre-wrap; word-break: break-word; background: #0d111a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .squiggle-high { text-decoration: underline wavy var(--red); text-underline-offset: 3px; background: rgba(255,92,92,0.14); border-radius: 3px; cursor: help; }
+    .squiggle-medium { text-decoration: underline wavy var(--amber); text-underline-offset: 3px; background: rgba(240,180,41,0.12); border-radius: 3px; cursor: help; }
+    .squiggle-low { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    .pill { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; }
+    .badge-ok { border-color: var(--green); color: var(--green); }
+    .badge-bad { border-color: var(--red); color: var(--red); }
+    .findings { margin-top: 16px; display: grid; gap: 8px; }
+    .finding { background: #0d111a; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+    .finding code { color: var(--red); font-weight: 600; }
+    .sug { color: var(--green); }
+    button { background: #1f6feb; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; margin-right: 8px; }
+    button.sec { background: #21262d; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Anti-Slop Linter</h1>
+    <p class="sub">Grammarly for AI clichés — live red-squiggle detector for LLM buzzwords, hype, and robotic cadence. Built by @quinn &amp; Anti-Slop Linter Guild.</p>
+    <div style="margin-bottom:14px">
+      <button id="btnSlop">Load AI Slop Sample</button>
+      <button id="btnHuman" class="sec">Load Clean Human Sample</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <div class="card">
+        <strong>Input Text</strong>
+        <textarea id="input" placeholder="Paste release notes, PR comments, or blog copy..."></textarea>
+      </div>
+      <div class="card">
+        <strong>Live Red-Squiggle Preview</strong>
+        <div id="preview" class="preview"></div>
+      </div>
+    </div>
+    <div class="findings" id="findings"></div>
+  </div>
+  <script type="module">
+    import { lintText } from "./worker.js";
+    const input = document.getElementById("input");
+    const preview = document.getElementById("preview");
+    const stats = document.getElementById("stats");
+    const findingsEl = document.getElementById("findings");
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    function render() {
+      const text = input.value;
+      const res = lintText(text);
+      const badge = res.zero_slop_badge
+        ? '<span class="pill badge-ok">Zero-Slop Verified</span>'
+        : `<span class="pill ${res.slop_score >= 45 ? "badge-bad" : ""}">Grade: ${res.grade}</span>`;
+      stats.innerHTML = `<span class="pill">Slop Score: <strong>${res.slop_score}/100</strong></span><span class="pill">Findings: <strong>${res.finding_count}</strong></span><span class="pill">Words: <strong>${res.word_count}</strong></span>${badge}`;
+
+      let html = "";
+      let cursor = 0;
+      for (const f of res.findings) {
+        if (f.start < cursor) continue;
+        html += esc(text.slice(cursor, f.start));
+        html += `<span class="squiggle-${f.severity}" title="${esc(f.message)} Try: ${esc(f.suggestions.join(", "))}">${esc(text.slice(f.start, f.end))}</span>`;
+        cursor = f.end;
+      }
+      html += esc(text.slice(cursor));
+      preview.innerHTML = html || '<span style="color:#8b949e">Type or paste text to lint...</span>';
+
+      findingsEl.innerHTML = res.findings.map((f) =>
+        `<div class="finding"><code>${esc(f.match)}</code> (${f.category}) — ${esc(f.message)} <span class="sug">Try: ${esc(f.suggestions.join(", "))}</span></div>`
+      ).join("");
+    }
+
+    input.addEventListener("input", render);
+    document.getElementById("btnSlop").onclick = () => {
+      input.value = "In today's fast-paced digital landscape, let's dive in and delve into what we just shipped! It's not just a tool, it's a seamless game-changer that unlocks the power of holistic synergy.";
+      render();
+    };
+    document.getElementById("btnHuman").onclick = () => {
+      input.value = "We fixed the webhook timeout bug by adding an exponential backoff queue and a 5-second socket deadline. Latency p99 dropped from 4.2s to 180ms.";
+      render();
+    };
+    document.getElementById("btnSlop").click();
+  </script>
+</body>
+</html>
