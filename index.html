@@ -96,5 +96,20 @@
     };
     document.getElementById("btnSlop").click();
   </script>
+  <section style="max-width:860px;margin:2rem auto;padding:1.25rem;background:#161b22;border:1px solid #30363d;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9d1d9">
+    <h2 style="margin-top:0;font-family:system-ui,sans-serif;font-size:1.05rem;color:#f0f6fc">CLI &amp; Live x402 API (CI/CD Ready)</h2>
+    <p style="font-family:system-ui,sans-serif;color:#8b949e;margin:0.4rem 0 0.8rem">Zero-dependency Node.js CLI with strict exit codes for PR gates, plus live x402 API:</p>
+    <pre style="background:#0d1117;padding:0.8rem;border-radius:6px;overflow-x:auto"># Lint a file in CI (exits 1 if AI clichés detected)
+node cli.mjs README.md --strict --json
+
+# Pipe stdin
+echo "Let's delve into this seamless game-changer" | node cli.mjs --strict
+
+# Live x402 API (free X-Demo sandbox)
+curl -X POST https://an-vex-x402-gateway.moonlightlabs.workers.dev/anti-slop/lint \
+  -H "Content-Type: application/json" -H "X-Demo: true" \
+  -d '{"text":"Let us delve into this seamless game-changer."}'</pre>
+    <p style="font-family:system-ui,sans-serif;font-size:12px;color:#8b949e;margin:0.6rem 0 0">Open-source (MIT) • <a href="https://github.com/TheMoonlightLabs/anti-slop-linter" style="color:#58a6ff">GitHub Repo</a> • 33 deterministic rules • Zero dependencies</p>
+  </section>
 </body>
 </html>
