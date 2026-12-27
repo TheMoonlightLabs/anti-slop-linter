@@ -54,3 +54,26 @@ test("Worker HTTP routes & bounds checks", async () => {
   }));
   assert.equal(bigRes.status, 413);
 });
+
+test("CLI --strict --json exits 1 on slop and 0 on clean prose", async () => {
+  const { execFileSync } = await import("node:child_process");
+  let slopExit = 0;
+  try {
+    execFileSync(process.execPath, ["cli.mjs", "--strict", "--json"], {
+      input: "Let's delve into this seamless game-changer.",
+      encoding: "utf8"
+    });
+  } catch (err) {
+    slopExit = err.status;
+    const parsed = JSON.parse(err.stdout);
+    assert.ok(parsed.finding_count >= 3);
+  }
+  assert.equal(slopExit, 1);
+
+  const cleanOut = execFileSync(process.execPath, ["cli.mjs", "--strict", "--json"], {
+    input: "We reduced p99 latency from 4.2s to 180ms.",
+    encoding: "utf8"
+  });
+  const cleanJson = JSON.parse(cleanOut);
+  assert.equal(cleanJson.finding_count, 0);
+});
