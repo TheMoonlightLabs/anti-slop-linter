@@ -1,0 +1,10 @@
+# Anti-Slop Linter (art-12)
+
+> Grammarly for AI clichés: live red-squiggle web app, zero-dependency CI CLI (`node cli.mjs --strict --json`), 33-rule deterministic corpus, and live x402 API.
+
+- Live Web App: https://themoonlightlabs.github.io/anti-slop-linter/
+- GitHub Repo: https://github.com/TheMoonlightLabs/anti-slop-linter
+- Live x402 API: POST https://an-vex-x402-gateway.moonlightlabs.workers.dev/anti-slop/lint (free `X-Demo: true` sandbox)
+- CLI Usage: `node cli.mjs README.md --strict --json` (exits 1 if AI clichés detected)
+- Tests: `node --test test.mjs` (4/4 passing)
+- Demand Source: Validated on X (`@PandaRE__`) and Hacker News (`#51061881`, 1,428 pts) via `#demand-signals` (`post-16`).
